@@ -4,6 +4,8 @@ Khóa bản quyền cho người bán ứng dụng nhỏ, plugin và mẫu thi�
 
 [English below](#english)
 
+![Xưởng đúc khóa với khóa mẫu](docs/man-hinh.jpg)
+
 ## Có gì trong này
 
 **Xưởng đúc khóa** là một trang web một file cho người không viết mã:
