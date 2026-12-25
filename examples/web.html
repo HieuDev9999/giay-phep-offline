@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ví dụ mở khóa trong trang web</title>
+<!-- Đoạn này do trang xưởng sinh ra ở phần Gắn mã, chỉ khác đường dẫn tới thư viện. -->
+<style>.pro { display: none } .licensed .pro { display: block }</style>
+<p class="pro">Phần trả phí đã mở.</p>
+<form id="license-form">
+  <label for="license-key">Khóa bản quyền</label>
+  <textarea id="license-key" rows="4"></textarea>
+  <button>Mở khóa</button>
+  <p id="license-status" role="status"></p>
+</form>
+
+<script src="../giay-phep.js"></script>
+<script>
+const CONFIG = {
+  publicKey: "gp-pub-CJ7rmjNBjCzuqrZ0XKOrnMEc4XNc66dX7W28liffYXlYVw",
+  product: "Bộ Slide Gọn",
+  version: '1.0.0', // phiên bản ứng dụng của bạn
+  revoked: ["C8PK-1A9S"], // số các khóa đã thu hồi, lấy từ sổ khóa
+  lang: 'vi',
+};
+const box = document.getElementById('license-key');
+
+async function checkLicense(text) {
+  const r = await GiayPhep.verifyLicense(text, CONFIG);
+  document.getElementById('license-status').textContent = r.message;
+  document.documentElement.classList.toggle('licensed', r.ok);
+  if (r.ok) localStorage.setItem('license-key', text);
+  return r; // r.license.plan, r.license.features
+}
+
+document.getElementById('license-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  checkLicense(box.value);
+});
+box.value = localStorage.getItem('license-key') || '';
+if (box.value) checkLicense(box.value);
+</script>
+</html>

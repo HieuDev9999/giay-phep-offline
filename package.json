@@ -1,0 +1,14 @@
+{
+  "name": "giay-phep-offline",
+  "version": "1.0.0",
+  "description": "Offline license keys for small apps, plugins and templates. Ed25519, one file, no server. Khóa bản quyền không cần máy chủ.",
+  "license": "MIT",
+  "author": "HieuDev9999",
+  "main": "giay-phep.js",
+  "types": "giay-phep.d.ts",
+  "bin": { "giay-phep": "bin/giay-phep.js" },
+  "files": ["giay-phep.js", "giay-phep.d.ts", "core.js", "bin", "dist"],
+  "engines": { "node": ">=20" },
+  "scripts": { "test": "node --test", "build": "node build.mjs" },
+  "devDependencies": { "jsdom": "^27.0.0" }
+}

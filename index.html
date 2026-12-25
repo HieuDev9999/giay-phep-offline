@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Xưởng đúc khóa: khóa bản quyền không cần máy chủ</title>
+<meta name="description" content="Tạo khóa bản quyền cho ứng dụng, plugin và mẫu thiết kế bạn bán. Ký ngay trên máy, người mua dán khóa là dùng, không cần máy chủ.">
+<meta name="theme-color" content="#24332e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2324332e'/%3E%3Cpath d='M10 9a7 7 0 1 0 6.7 9H18l2-3 2.5 3 2.5-3 3 3v3H16.7A7 7 0 0 1 10 23a7 7 0 0 1 0-14zM8 14a2 2 0 1 0 0 4 2 2 0 0 0 0-4z' fill='%23d9b25a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#sheet" data-en="Skip to the workbench">Tới bàn làm việc</a>
+
+<header class="top">
+  <h1 data-en="Key workshop">Xưởng đúc khóa</h1>
+  <nav class="tabs" aria-label="Các phần của xưởng" data-en-label="Workshop sections">
+    <button type="button" data-view="issue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="7" cy="12" r="4"/><path d="M11 12h10v3M17 12v3"/></svg><span data-en="Cut a key">Đúc khóa</span></button>
+    <button type="button" data-view="book"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 4h14v16H5zM9 4v16M12 9h4M12 13h4"/></svg><span data-en="Register">Sổ khóa</span></button>
+    <button type="button" data-view="try"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="5" y="11" width="14" height="9"/><path d="M8 11V8a4 4 0 0 1 8 0v3M12 14.5v2"/></svg><span data-en="Try a key">Thử khóa</span></button>
+    <button type="button" data-view="code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14"/></svg><span data-en="Add to app">Gắn mã</span></button>
+    <button type="button" data-view="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="M9 12l-3 8M12 13v8M15 12l3 8"/></svg><span data-en="Key pair">Bộ khóa</span></button>
+    <i class="tab-bar" aria-hidden="true"></i>
+  </nav>
+  <div class="top-end">
+    <span class="lock-state" id="lock-state"></span>
+    <button type="button" class="lang" id="lang" aria-label="Switch to English">EN</button>
+  </div>
+</header>
+
+<div class="sample" id="sample" hidden>
+  <p data-en="Sample data. The sample signing key is public, so never sell with it.">Đây là dữ liệu mẫu. Khóa ký mẫu ai cũng biết, đừng dùng để bán.</p>
+  <button type="button" id="clear-sample" data-en="Clear the sample and start for real">Xóa mẫu, làm thật</button>
+</div>
+
+<div class="sample" id="no-store" role="status" hidden><p data-en="This browser will not let the page save. Everything works, but download a backup before closing.">Trình duyệt này không cho lưu. Vẫn dùng được, nhưng hãy tải file sao lưu trước khi đóng trang.</p></div>
+
+<main>
+  <section class="stage" id="stage" aria-label="Bàn thợ khóa" data-en-label="Locksmith's bench">
+    <svg id="scene" viewBox="0 0 1440 400" role="img" aria-labelledby="scene-title"><title id="scene-title">Chiếc chìa của khóa đang xem</title></svg>
+    <p class="reason" id="reason" hidden></p>
+    <div class="verdict" id="verdict" role="status" hidden><h2 id="v-title"></h2><p id="v-text"></p><dl id="v-facts"></dl></div>
+  </section>
+
+  <div class="sheet" id="sheet" tabindex="-1">
+    <!-- Đúc khóa -->
+    <section class="view" id="view-issue">
+      <div class="cols" id="issue-cols">
+        <div>
+          <div class="head">
+            <h2 data-en="Issue a license">Cấp khóa cho người mua</h2>
+            <div class="seg" role="group" aria-label="Số lượng" data-en-label="How many"><button type="button" data-many="0" aria-pressed="true" data-en="One buyer">Một người</button><button type="button" data-many="1" aria-pressed="false" data-en="A whole list">Cả danh sách</button></div>
+          </div>
+          <form id="issue-form" novalidate autocomplete="off">
+            <div class="f many" id="many-fields" hidden>
+              <label for="f-list" data-en="Buyers, one per line: name, email, plan, expiry">Danh sách, mỗi dòng một người: tên, email, gói, hạn dùng</label>
+              <textarea id="f-list" rows="5" spellcheck="false" aria-describedby="list-info"></textarea>
+              <div class="file-line"><button type="button" class="link" id="list-pick" data-en="Choose a CSV file">Chọn file CSV</button><input type="file" id="list-file" accept=".csv,.txt,.tsv,text/csv" hidden><span id="list-info" role="status"></span></div>
+              <ul class="lines" id="list-errors"></ul>
+            </div>
+            <div class="fields main-fields">
+              <div class="f one"><label for="f-name" data-en="Buyer">Người mua</label><input id="f-name" maxlength="200"></div>
+              <div class="f one"><label for="f-contact" data-en="Email or order id">Email hoặc mã đơn</label><input id="f-contact" maxlength="200" inputmode="email"></div>
+              <div class="f"><label for="f-product" data-en="Product">Sản phẩm</label><input id="f-product" maxlength="120" list="products"><datalist id="products"></datalist></div>
+              <div class="f"><label for="f-plan" data-en="Plan">Gói</label><input id="f-plan" maxlength="120" list="plans"><datalist id="plans"></datalist></div>
+              <div class="f"><label for="f-features"><span data-en="Features">Tính năng</span> <small data-en="comma separated">cách dấu phẩy</small></label><input id="f-features" maxlength="240"></div>
+              <div class="f"><label for="f-version"><span data-en="Up to version">Tới phiên bản</span> <small data-en="blank: all">trống: mọi bản</small></label><input id="f-version" maxlength="24" inputmode="decimal"></div>
+            </div>
+            <div class="f unlock" id="unlock" hidden><label for="f-pass" data-en="Passphrase of your key file">Mật khẩu file khóa</label><div class="with"><input type="password" id="f-pass" autocomplete="current-password"><button type="button" class="btn" id="do-unlock" data-en="Unlock signing">Mở khóa ký</button></div><p class="err" id="unlock-err" role="alert"></p></div>
+            <div class="last">
+            <fieldset class="f term"><legend data-en="Valid for">Hạn dùng</legend><div class="seg wide" id="term"><button type="button" data-term="0" aria-pressed="true" data-en="Forever">Vĩnh viễn</button><button type="button" data-term="1" aria-pressed="false" data-en="1 year">1 năm</button><button type="button" data-term="d" aria-pressed="false" data-en="Until a date">Tới ngày</button><input type="date" id="f-expires" aria-label="Dùng được hết ngày" data-en-label="Valid through" hidden></div></fieldset>
+            <button class="btn main" id="issue" data-en="Cut the key">Đúc khóa</button>
+            </div>
+            <div class="say"><p class="err" id="issue-err" role="alert"></p><p class="hint" id="dup" role="status"></p></div>
+          </form>
+        </div>
+        <aside class="out" id="out" aria-live="polite"></aside>
+      </div>
+      <div id="make" hidden></div>
+    </section>
+
+    <!-- Sổ khóa -->
+    <section class="view" id="view-book" hidden>
+      <div class="head"><h2 data-en="Issued licenses">Khóa đã cấp</h2><p id="book-sum" role="status"></p></div>
+      <div class="bar">
+        <input type="search" id="find" placeholder="Tìm tên, email, số khóa" data-en-placeholder="Find a name, email or number" aria-label="Tìm trong sổ" data-en-label="Search the register">
+        <select id="filter" aria-label="Lọc theo tình trạng" data-en-label="Filter by status"></select>
+        <button type="button" class="btn" id="csv" data-en="Download CSV">Tải CSV</button>
+        <button type="button" class="btn" id="copy-revoked" data-en="Copy the revocation list">Chép danh sách thu hồi</button>
+      </div>
+      <p class="hint" id="revoke-note"></p>
+      <div class="f unlock" id="unlock2" hidden><label for="f-pass2" data-en="Passphrase, needed to sign the list">Mật khẩu file khóa, để ký danh sách</label><div class="with"><input type="password" id="f-pass2" autocomplete="current-password"><button type="button" class="btn" id="do-unlock2" data-en="Unlock signing">Mở khóa ký</button></div><p class="err" id="unlock-err2" role="alert"></p></div>
+      <ul class="rows" id="rows"></ul>
+      <button type="button" class="btn" id="more" hidden></button>
+    </section>
+
+    <!-- Thử khóa -->
+    <section class="view" id="view-try" hidden>
+      <div class="cols">
+        <form id="try-form" novalidate>
+          <div class="head"><h2 data-en="Be the buyer">Đóng vai người mua</h2></div>
+          <div class="f"><label for="t-key" data-en="Paste the license key">Dán khóa bản quyền</label><textarea id="t-key" class="mono" rows="5" spellcheck="false" autocapitalize="characters" aria-describedby="try-err"></textarea><p class="err" id="try-err" role="alert"></p></div>
+          <div class="go"><button class="btn main" data-en="Try the lock">Tra vào ổ</button></div>
+          <div class="hurt"><p data-en="Or break it on purpose:">Hoặc cố ý làm hỏng:</p><div class="chips-row" id="hurt"></div></div>
+        </form>
+        <div>
+          <div class="head"><h3 data-en="The app being opened">Ứng dụng đang được mở</h3></div>
+          <div class="fields three">
+            <div class="f"><label for="t-product" data-en="Product">Sản phẩm</label><input id="t-product" maxlength="120"></div>
+            <div class="f"><label for="t-version" data-en="App version">Phiên bản</label><input id="t-version" maxlength="24" inputmode="decimal"></div>
+            <div class="f"><label for="t-now" data-en="Date on the device">Ngày trên máy</label><input id="t-now" type="date"></div>
+          </div>
+          <ol class="checks" id="checks"></ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- Gắn mã -->
+    <section class="view" id="view-code" hidden>
+      <div class="cols code-cols">
+        <div>
+          <div class="head"><h2 data-en="Put the lock in your app">Gắn ổ khóa vào ứng dụng</h2></div>
+          <ol class="steps">
+            <li><p data-en="Put this file next to your page or project. It is the whole library.">Đặt file này cạnh trang web hoặc dự án của bạn. Đây là toàn bộ thư viện.</p><button type="button" class="btn" id="get-lib" data-en="Download giay-phep.js">Tải giay-phep.js</button></li>
+            <li><p data-en="Copy the snippet, paste it into your project and set your own version number.">Chép đoạn mã mẫu, dán vào dự án rồi sửa số phiên bản của bạn.</p></li>
+            <li><p data-en="Send each buyer their key. The app checks it on their device, with no server.">Gửi khóa cho từng người mua. Ứng dụng tự kiểm ngay trên máy họ, không gọi máy chủ.</p></li>
+          </ol>
+          <div class="honest"><h3 data-en="What this lock cannot do">Điều ổ khóa này không làm được</h3><p data-en="Anyone determined can remove an offline check from code they already hold. It keeps honest people honest, it does not stop a cracker. A revoked key keeps working until the app receives your new revocation list.">Ai quyết phá đều gỡ được bước kiểm tra khỏi mã nguồn họ đang giữ. Ổ khóa giúp người ngay thẳng dùng đúng phần đã mua, không chặn được người cố bẻ. Khóa bị thu hồi vẫn mở được cho tới khi ứng dụng nhận danh sách thu hồi mới của bạn.</p></div>
+        </div>
+        <div>
+          <div class="bar"><div class="seg" id="kinds" role="group" aria-label="Loại ứng dụng" data-en-label="Kind of app"><button type="button" data-kind="web" aria-pressed="true" data-en="Web page">Trang web</button><button type="button" data-kind="node" aria-pressed="false">Node.js</button></div><button type="button" class="btn main" id="copy-code" data-en="Copy the code">Chép đoạn mã</button></div>
+          <pre class="code" id="code" tabindex="0"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bộ khóa -->
+    <section class="view" id="view-ring" hidden>
+      <div class="cols">
+        <div id="ring-main"></div>
+        <div>
+          <div class="head"><h2 data-en="Back up the workshop">Sao lưu cả xưởng</h2></div>
+          <p data-en="One file with the register and the encrypted key file. It contains buyer names and emails, so store it carefully.">Một file gồm sổ khóa và file khóa đã bọc mật khẩu. Trong đó có tên và email người mua, hãy cất cẩn thận.</p>
+          <div class="btns"><button type="button" class="btn" id="backup" data-en="Download backup">Tải file sao lưu</button><button type="button" class="btn" id="restore" data-en="Restore from a file">Khôi phục từ file</button><input type="file" id="restore-file" accept=".json,application/json" hidden></div>
+          <p class="err" id="restore-err" role="alert"></p>
+          <div class="wipe"><button type="button" class="link" id="wipe" data-en="Erase everything on this browser">Xóa mọi thứ trên trình duyệt này</button></div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+<script src="giay-phep.js"></script>
+<script src="core.js"></script>
+<script src="sample.js"></script>
+<script src="lib/motion.js"></script>
+<script src="stage.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
